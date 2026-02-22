@@ -3,6 +3,334 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🎉 2026馬年驚喜包 🎉</title>
+    <style>
+        /* 基礎設定與新年喜慶紅金配色 */
+        :root {
+            --primary-red: #d32f2f;
+            --dark-red: #9a0007;
+            --gold: #ffd700;
+            --light-gold: #ffecb3;
+            --text-color: #333;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Microsoft JhengHei', 'PingFang TC', sans-serif;
+            background-color: var(--primary-red);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            overflow: hidden;
+            background-image: radial-gradient(circle, var(--primary-red) 40%, var(--dark-red) 100%);
+        }
+
+        .container {
+            text-align: center;
+            width: 90%;
+            max-width: 500px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 30px 20px;
+            border-radius: 20px;
+            border: 2px solid var(--gold);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        h1 {
+            color: var(--gold);
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        p {
+            font-size: 1.1rem;
+            line-height: 1.5;
+            margin-bottom: 20px;
+            color: var(--light-gold);
+        }
+
+        /* 按鈕樣式 */
+        button {
+            background: linear-gradient(145deg, var(--gold), #ffb300);
+            color: var(--dark-red);
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+            transition: transform 0.1s, box-shadow 0.1s;
+            touch-action: manipulation; /* 改善手機點擊體驗 */
+        }
+
+        button:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+        }
+
+        /* 遊戲畫面區塊切換 */
+        .screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        /* 鞭炮動畫 */
+        .bomb-icon {
+            font-size: 8rem;
+            margin: 20px 0;
+            filter: drop-shadow(0 0 20px rgba(255, 215, 0, 0.5));
+        }
+
+        @keyframes tickTock {
+            0% { transform: scale(1) rotate(-5deg); }
+            50% { transform: scale(1.1) rotate(5deg); }
+            100% { transform: scale(1) rotate(-5deg); }
+        }
+
+        .ticking {
+            animation: tickTock 0.5s infinite;
+        }
+
+        /* 爆炸效果 */
+        @keyframes explode {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(2); opacity: 0.8; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .exploded-icon {
+            font-size: 8rem;
+            animation: explode 0.5s ease-out;
+            margin-bottom: 20px;
+        }
+
+        /* 任務卡片 */
+        .task-card {
+            background-color: white;
+            color: var(--dark-red);
+            padding: 20px;
+            border-radius: 15px;
+            font-size: 1.4rem;
+            font-weight: bold;
+            margin: 20px 0;
+            border: 4px dashed var(--primary-red);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .pass-text {
+            font-size: 2rem;
+            color: white;
+            font-weight: bold;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- 首頁畫面 -->
+        <div id="intro-screen" class="screen active">
+            <h1>🎉 恩典驚喜包 🎉</h1>
+            <p><strong>規則：</strong><br>啟動驚喜包後，大家依序傳遞手機。<br>驚喜包隨時會彈開，拿著手機的人，<br>必須接受一個歡樂的破冰任務！</p>
+            <button onclick="startGame()">啟動驚喜包</button>
+        </div>
+
+        <!-- 遊戲倒數畫面 -->
+        <div id="game-screen" class="screen">
+            <h1>驚喜倒數中！</h1>
+            <div class="bomb-icon ticking">🎁</div>
+            <div class="pass-text">快傳給下一個人！</div>
+        </div>
+
+        <!-- 結果與任務畫面 (更新：加入 ID 供 JS 控制雙重結果) -->
+        <div id="result-screen" class="screen">
+            <div class="exploded-icon" id="result-icon">🎉</div>
+            <h1 id="result-title">太棒了！中獎啦！</h1>
+            <p id="result-desc">請大聲唸出並完成以下任務：</p>
+            <div class="task-card" id="task-text">載入任務中...</div>
+            <button onclick="resetGame()">再來一局</button>
+        </div>
+    </div>
+
+    <script>
+        // 溫馨/通用的破冰互動任務庫 (改名為炸彈任務庫)
+        const bombTasks = [
+            "🙏 【感恩的心】分享一件這週發生最讓你感謝的事情或遇到的人。",
+            "🎤 【金曲歌王】唱出一首你最喜歡的歌的一小段（至少兩句）。",
+            "🤝 【愛人如己】給坐在你左邊和右邊的人一個擊掌或擁抱，並給予一句真誠的祝福。",
+            "📖 【經典語錄】分享一句你最喜歡的名言佳句，如果想不出來可以請現場朋友救援！",
+            "🤣 【喜樂泉源】分享一個你覺得最好笑的笑話或糗事，逗大家開心。",
+            "🙌 【祝福滿滿】為在場的一位朋友獻上一段 30 秒的真心祝福。",
+            "💃 【動一動】站起來帶領大家做一個簡單的伸展動作，並大喊『驚喜包太好玩啦』！",
+            "📱 【喜樂合照】拿起手機，指揮所有人拍一張充滿喜悅的大合照。",
+            "🥰 【彼此建立】用最真誠的語氣，對正對面的人說出他/她的一個優點。",
+            "💡 【美好回憶】用一句話形容你來到這個團體後，最難忘的一段回憶。"
+        ];
+
+        // 新增：中獎福利庫 (抽到好康)
+        const prizeTasks = [
+            "🎁 【天降驚喜】恭喜你！你可以指定現場任意一個人代替你接受下一次的炸彈任務！",
+            "🍬 【幸運兒】太幸運了！你甚麼都不用做，直接安全過關！",
+            "👑 【國王降臨】恭喜中獎！你可以立刻問現場任何一個人一個問題，對方必須誠實回答。",
+            "🌟 【幸運之星】運氣爆棚！請享受大家的熱烈掌聲 5 秒鐘！",
+            "👼 【天使降臨】恭喜抽到好籤！請挑選一位朋友，給他一個真誠的讚美，然後直接換他拿驚喜包進入下一局！"
+        ];
+
+        let bombTimer;
+        let tickInterval;
+        let audioCtx;
+
+        // 初始化音效 (使用瀏覽器原生 Web Audio API，無需外部音檔)
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContext();
+            }
+            // 確保在使用者點擊後解鎖音效限制
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        // 播放倒數滴答聲
+        function playTick() {
+            if (!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            osc.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+
+            osc.type = 'triangle'; // 三角波，聲音短促
+            osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(400, audioCtx.currentTime + 0.05);
+
+            gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.05);
+
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.05);
+        }
+
+        // 播放爆炸聲 (使用白噪音合成)
+        function playBoom() {
+            if (!audioCtx) return;
+            const bufferSize = audioCtx.sampleRate * 1.5; // 1.5秒的音效長度
+            const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+                data[i] = Math.random() * 2 - 1; // 產生隨機白噪音
+            }
+
+            const noiseSource = audioCtx.createBufferSource();
+            noiseSource.buffer = buffer;
+
+            // 使用低通濾波器製造爆炸的沉悶感
+            const filter = audioCtx.createBiquadFilter();
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(1000, audioCtx.currentTime);
+            filter.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + 1);
+
+            const gainNode = audioCtx.createGain();
+            gainNode.gain.setValueAtTime(0.8, audioCtx.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 1.5);
+
+            noiseSource.connect(filter);
+            filter.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+
+            noiseSource.start();
+        }
+
+        // 切換畫面函數
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        // 開始遊戲
+        function startGame() {
+            initAudio(); // 玩家點擊時初始化並解鎖音效
+            showScreen('game-screen');
+            
+            // 設定隨機爆炸時間 (修改為 10秒 到 45秒 之間)
+            const explodeTime = Math.floor(Math.random() * 35000) + 10000;
+            
+            // 開始播放滴答聲 (每 0.5 秒一次，與 CSS 動畫時間同步)
+            tickInterval = setInterval(playTick, 500);
+
+            // 為了增加刺激感，可以在最後幾秒加快跳動頻率，這裡保持簡單隨機
+            bombTimer = setTimeout(() => {
+                triggerExplosion();
+            }, explodeTime);
+        }
+
+        // 觸發爆炸與顯示任務 (加入雙重結果隨機判定)
+        function triggerExplosion() {
+            clearTimeout(bombTimer);
+            clearInterval(tickInterval); // 停止滴答聲
+            playBoom(); // 播放音效
+            
+            showScreen('result-screen');
+            
+            const isPrize = Math.random() > 0.5; // 50% 機率中獎，50% 機率是炸彈
+            const resultTitle = document.getElementById('result-title');
+            const resultIcon = document.getElementById('result-icon');
+            const resultDesc = document.getElementById('result-desc');
+            const taskText = document.getElementById('task-text');
+            
+            if (isPrize) {
+                // 中獎情境：顯示金色與好康資訊
+                resultIcon.innerText = "🎁";
+                resultTitle.innerText = "太幸運了！中獎啦！";
+                resultDesc.innerText = "恭喜獲得專屬福利：";
+                const randomPrize = prizeTasks[Math.floor(Math.random() * prizeTasks.length)];
+                taskText.innerText = randomPrize;
+                taskText.style.borderColor = "#ffd700"; // 金色邊框
+                taskText.style.color = "#d32f2f";
+            } else {
+                // 炸彈情境：顯示深色與挑戰任務
+                resultIcon.innerText = "💥";
+                resultTitle.innerText = "哎呀！是炸彈！";
+                resultDesc.innerText = "請大聲唸出並完成以下任務：";
+                const randomBomb = bombTasks[Math.floor(Math.random() * bombTasks.length)];
+                taskText.innerText = randomBomb;
+                taskText.style.borderColor = "#333"; // 深色邊框
+                taskText.style.color = "#333";
+            }
+        }
+
+        // 重置遊戲
+        function resetGame() {
+            showScreen('intro-screen');
+        }
+    </script>
+
+</body>
+</html><!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>🎉 恩典驚喜包 🎉</title>
     <style>
         /* 基礎設定與新年喜慶紅金配色 */
@@ -160,29 +488,38 @@
             <div class="pass-text">快傳給下一個人！</div>
         </div>
 
-        <!-- 結果與任務畫面 -->
+        <!-- 結果與任務畫面 (更新：加入 ID 供 JS 控制雙重結果) -->
         <div id="result-screen" class="screen">
-            <div class="exploded-icon">🎉</div>
-            <h1>哈利路亞！中獎啦！</h1>
-            <p>請大聲唸出並完成以下任務：</p>
+            <div class="exploded-icon" id="result-icon">🎉</div>
+            <h1 id="result-title">太棒了！中獎啦！</h1>
+            <p id="result-desc">請大聲唸出並完成以下任務：</p>
             <div class="task-card" id="task-text">載入任務中...</div>
             <button onclick="resetGame()">再來一局</button>
         </div>
     </div>
 
     <script>
-        // 教會/團契專屬破冰互動任務庫
-        const tasks = [
-            "🙏 【感恩的心】分享一件這週最感謝上帝或弟兄姊妹的事情。",
-            "🎤 【讚美之泉】唱出一首你最喜歡的詩歌的一小段（至少兩句）。",
-            "🤝 【愛人如己】給坐在你左邊和右邊的人一個擊掌或擁抱，並對他們說『耶穌愛你』。",
-            "📖 【背經挑戰】背誦一句你最熟悉的聖經金句，如果背不出可以請現場朋友救援！",
+        // 溫馨/通用的破冰互動任務庫 (改名為炸彈任務庫)
+        const bombTasks = [
+            "🙏 【感恩的心】分享一件這週發生最讓你感謝的事情或遇到的人。",
+            "🎤 【金曲歌王】唱出一首你最喜歡的歌的一小段（至少兩句）。",
+            "🤝 【愛人如己】給坐在你左邊和右邊的人一個擊掌或擁抱，並給予一句真誠的祝福。",
+            "📖 【經典語錄】分享一句你最喜歡的名言佳句，如果想不出來可以請現場朋友救援！",
             "🤣 【喜樂泉源】分享一個你覺得最好笑的笑話或糗事，逗大家開心。",
-            "🙌 【祝福滿滿】為在場的一位朋友（或小組長）做一個簡單的 30 秒祝福禱告。",
-            "💃 【活潑讚美】站起來帶領大家做一個簡單的伸展動作，並大喊『哈利路亞』！",
-            "📱 【喜樂合照】拿起手機，指揮所有人拍一張充滿喜樂的大合照。",
+            "🙌 【祝福滿滿】為在場的一位朋友獻上一段 30 秒的真心祝福。",
+            "💃 【動一動】站起來帶領大家做一個簡單的伸展動作，並大喊『驚喜包太好玩啦』！",
+            "📱 【喜樂合照】拿起手機，指揮所有人拍一張充滿喜悅的大合照。",
             "🥰 【彼此建立】用最真誠的語氣，對正對面的人說出他/她的一個優點。",
-            "💡 【信仰見證】用一句話形容你信主後（或來到教會後）最大的改變。"
+            "💡 【美好回憶】用一句話形容你來到這個團體後，最難忘的一段回憶。"
+        ];
+
+        // 新增：中獎福利庫 (抽到好康)
+        const prizeTasks = [
+            "🎁 【天降驚喜】恭喜你！你可以指定現場任意一個人代替你接受下一次的炸彈任務！",
+            "🍬 【幸運兒】太幸運了！你甚麼都不用做，直接安全過關！",
+            "👑 【國王降臨】恭喜中獎！你可以立刻問現場任何一個人一個問題，對方必須誠實回答。",
+            "🌟 【幸運之星】運氣爆棚！請享受大家的熱烈掌聲 5 秒鐘！",
+            "👼 【天使降臨】恭喜抽到好籤！請挑選一位朋友，給他一個真誠的讚美，然後直接換他拿驚喜包進入下一局！"
         ];
 
         let bombTimer;
@@ -263,8 +600,8 @@
             initAudio(); // 玩家點擊時初始化並解鎖音效
             showScreen('game-screen');
             
-            // 設定隨機爆炸時間 (10秒 到 25秒 之間)
-            const explodeTime = Math.floor(Math.random() * 15000) + 10000;
+            // 設定隨機爆炸時間 (修改為 10秒 到 45秒 之間)
+            const explodeTime = Math.floor(Math.random() * 35000) + 10000;
             
             // 開始播放滴答聲 (每 0.5 秒一次，與 CSS 動畫時間同步)
             tickInterval = setInterval(playTick, 500);
@@ -275,17 +612,39 @@
             }, explodeTime);
         }
 
-        // 觸發爆炸與顯示任務
+        // 觸發爆炸與顯示任務 (加入雙重結果隨機判定)
         function triggerExplosion() {
             clearTimeout(bombTimer);
             clearInterval(tickInterval); // 停止滴答聲
-            playBoom(); // 播放爆炸巨響
+            playBoom(); // 播放音效
             
             showScreen('result-screen');
             
-            // 隨機抽取任務
-            const randomTask = tasks[Math.floor(Math.random() * tasks.length)];
-            document.getElementById('task-text').innerText = randomTask;
+            const isPrize = Math.random() > 0.5; // 50% 機率中獎，50% 機率是炸彈
+            const resultTitle = document.getElementById('result-title');
+            const resultIcon = document.getElementById('result-icon');
+            const resultDesc = document.getElementById('result-desc');
+            const taskText = document.getElementById('task-text');
+            
+            if (isPrize) {
+                // 中獎情境：顯示金色與好康資訊
+                resultIcon.innerText = "🎁";
+                resultTitle.innerText = "太幸運了！中獎啦！";
+                resultDesc.innerText = "恭喜獲得專屬福利：";
+                const randomPrize = prizeTasks[Math.floor(Math.random() * prizeTasks.length)];
+                taskText.innerText = randomPrize;
+                taskText.style.borderColor = "#ffd700"; // 金色邊框
+                taskText.style.color = "#d32f2f";
+            } else {
+                // 炸彈情境：顯示深色與挑戰任務
+                resultIcon.innerText = "💥";
+                resultTitle.innerText = "哎呀！是炸彈！";
+                resultDesc.innerText = "請大聲唸出並完成以下任務：";
+                const randomBomb = bombTasks[Math.floor(Math.random() * bombTasks.length)];
+                taskText.innerText = randomBomb;
+                taskText.style.borderColor = "#333"; // 深色邊框
+                taskText.style.color = "#333";
+            }
         }
 
         // 重置遊戲
